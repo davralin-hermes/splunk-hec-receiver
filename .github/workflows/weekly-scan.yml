@@ -24,6 +24,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Trivy - image scan
+        id: trivy-image
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
         env:
           TRIVY_SKIP_VERSION_CHECK: "true"
@@ -38,7 +39,7 @@ jobs:
           output: trivy-weekly.sarif
 
       - name: Upload Trivy SARIF
-        if: always()
+        if: ${{ always() && steps.trivy-image.outcome == 'success' }}
         uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c  # v4
         with:
           sarif_file: trivy-weekly.sarif
@@ -55,7 +56,7 @@ jobs:
           only-fixed: true
 
       - name: Upload Grype SARIF
-        if: always()
+        if: ${{ always() && steps.grype.outcome == 'success' && steps.grype.outputs.sarif != '' }}
         uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c  # v4
         with:
           sarif_file: ${{ steps.grype.outputs.sarif }}
