@@ -61,8 +61,13 @@ Deploy with enough memory for the capture budget and request-processing headroom
 ## Development
 
 ```sh
-cargo test
+# Unit/API tests (also run by the Containerfile test target).
+cargo test --locked
+
+# Build the production scratch image, then run its black-box smoke suite.
 docker build -f Containerfile -t splunk-hec-receiver:local .
+./tests/smoke.sh splunk-hec-receiver:local
+
 docker run --rm -p 8088:8088 splunk-hec-receiver:local
 curl -H 'Authorization: Splunk test-token' \
   -H 'Content-Type: application/json' \
